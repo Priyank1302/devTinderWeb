@@ -1,46 +1,42 @@
-// src/Feed.jsx
-import axios from 'axios'
-import React, { useEffect } from 'react'
-import { BASE_URL } from './utils/constant'
-import { useDispatch, useSelector } from 'react-redux'
-import { addFeed } from './utils/feedSlice'
+import axios from "axios"
+import { useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
+import UserCard from "./UserCard"
+import { BASE_URL } from "./utils/constant"
+import { addFeed } from "./utils/feedSlice"
 
 const Feed = () => {
-    const dispatch = useDispatch()
-    const feed = useSelector(store => store.feed)
+  const dispatch = useDispatch()
+  const feed = useSelector(store => store.feed)
 
-    const getFeed = async () => {
-        try {
-            const res = await axios.get(BASE_URL + "/feed", {
-                withCredentials: true
-            })
-            dispatch(addFeed(res.data.data))
-        } catch(err) {
-            console.error(err)
-        }
-    }
+  const getFeed = async () => {
+      try {
+        if(feed && feed.length > 0) return
+          const res = await axios.get(BASE_URL + "/user/feed", {
+              withCredentials: true
+          })
+          dispatch(addFeed(res.data.data))
+      } catch(err) {
+          console.error(err)
+      }
+  }
 
-    useEffect(() => {
-        getFeed()
-    }, [])
+  useEffect(() => {
+      getFeed()
+  }, [])
 
-    return (
-        <div className='flex justify-center my-10'>
-            {feed && feed.map(user => (
-                <div key={user._id} className="card bg-base-100 w-96 shadow-xl">
-                    <figure>
-                        <img src={user.photoUrl} alt={user.firstName} />
-                    </figure>
-                    <div className="card-body">
-                        <h2 className="card-title">
-                            {user.firstName} {user.lastName}
-                        </h2>
-                        <p>{user.about}</p>
-                    </div>
-                </div>
-            ))}
-        </div>
-    )
+  if(!feed) return null
+
+  if(feed.length === 0) return (
+      <div className='flex justify-center my-10'>
+          <h2 className='text-2xl font-bold'>No more users to show! 🎉</h2>
+      </div>
+  )
+
+  return (
+      <div className='flex justify-center my-4'>
+          <UserCard user={feed[0]}/> {/* show one user at a time  */}
+      </div>
+  )
 }
-
 export default Feed
